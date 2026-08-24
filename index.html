@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precificador E-commerce</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0c1929;
+  color: #e8eef4;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+input[type="text"], input[type="number"] {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 15px;
+  color: #e8eef4;
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+}
+input[type="text"]::placeholder { color: #445566; }
+input[type="text"]:read-only { color: #667788; }
+
+.header { padding: 32px 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+.header p { margin-top: 8px; font-size: 14px; color: #667788; line-height: 1.5; }
+.tags { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.tag {
+  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.tag-green { background: rgba(184,248,71,0.12); color: #b8f847; }
+.tag-blue { background: rgba(94,174,255,0.12); color: #5eaeff; }
+
+.section { padding: 20px 24px; background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.06); }
+.section-title {
+  margin-bottom: 16px; font-size: 12px; font-weight: 700; color: #b8f847;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.row + .row { margin-top: 14px; }
+
+.field { flex: 1; min-width: 140px; }
+.field-wide { flex: 3; min-width: 200px; }
+.field-narrow { flex: 1; min-width: 120px; }
+.field label {
+  display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: #8899aa; margin-bottom: 6px;
+}
+.field label.highlight { color: #b8f847; }
+.input-wrap {
+  display: flex; align-items: center; background: rgba(255,255,255,0.07);
+  border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+}
+.input-wrap.highlight-border { border: 2px solid #b8f847; }
+.input-wrap.readonly { background: rgba(255,255,255,0.03); }
+.input-prefix {
+  padding: 10px 8px 10px 12px; font-size: 14px; color: #667788;
+  font-weight: 600; user-select: none; white-space: nowrap;
+}
+.input-suffix {
+  padding: 10px 12px 10px 0; font-size: 13px; color: #667788; font-weight: 500;
+}
+
+.divider { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+
+.btn-apply {
+  background: #b8f847; color: #0c1929; border: none; border-radius: 8px;
+  padding: 12px 20px; font-size: 13px; font-weight: 800; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+  transition: transform 0.1s; align-self: flex-end;
+}
+.btn-apply:active { transform: scale(0.97); }
+
+.checks { margin-top: 16px; display: flex; gap: 20px; flex-wrap: wrap; }
+.checks label {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: 13px; color: #8899aa;
+}
+.checks input[type="checkbox"] { accent-color: #b8f847; width: 16px; height: 16px; }
+
+.channels-bar {
+  padding: 16px 24px; display: flex; gap: 8px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06); align-items: center;
+}
+.channels-label {
+  font-size: 12px; color: #667788; font-weight: 600; margin-right: 4px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.channel-btn {
+  padding: 7px 14px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; background: transparent;
+  border: 1px solid rgba(255,255,255,0.12); color: #667788;
+}
+.channel-btn.active { color: #e8eef4; }
+
+.tier-ref {
+  padding: 14px 24px; background: rgba(238,77,45,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.tier-ref-title {
+  font-size: 11px; font-weight: 700; color: #EE4D2D; text-transform: uppercase;
+  letter-spacing: 0.05em; margin-bottom: 8px;
+}
+.tiers { display: flex; gap: 6px; flex-wrap: wrap; }
+.tier {
+  padding: 6px 10px; border-radius: 6px; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06); font-size: 11px; color: #667788;
+  font-family: 'JetBrains Mono', monospace; line-height: 1.4;
+}
+.tier.active { background: rgba(238,77,45,0.2); border-color: #EE4D2D; color: #fff; }
+.tier-range { font-weight: 700; }
+
+.results-area { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+.channel-card {
+  background: rgba(255,255,255,0.03); border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.channel-header {
+  padding: 14px 20px; display: flex; align-items: center; gap: 10px;
+}
+.channel-logo { font-weight: 800; font-size: 18px; }
+.channel-name { font-weight: 700; font-size: 15px; }
+.channel-auto-badge {
+  margin-left: auto; font-size: 10px; font-weight: 600; opacity: 0.8;
+  background: rgba(0,0,0,0.15); padding: 3px 8px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+.card-inputs {
+  padding: 16px 20px; display: flex; gap: 12px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.card-details {
+  padding: 12px 20px; display: flex; gap: 12px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.detail { flex: 1; min-width: 100px; }
+.detail-label {
+  color: #667788; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; margin-bottom: 4px;
+}
+.detail-value { color: #aabbcc; font-size: 13px; }
+
+.card-summary { padding: 16px 20px; display: flex; gap: 16px; flex-wrap: wrap; }
+.summary-block { flex: 1; min-width: 120px; }
+.summary-label {
+  color: #667788; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; margin-bottom: 6px;
+}
+.summary-value {
+  font-size: 22px; font-weight: 800; letter-spacing: -0.02em;
+}
+.summary-sub { font-size: 12px; color: #667788; margin-top: 2px; }
+.color-blue { color: #5eaeff; }
+.color-green { color: #4ade80; }
+.color-yellow { color: #fbbf24; }
+.color-orange { color: #fb923c; }
+.color-red { color: #ef4444; }
+
+.min-price {
+  padding: 10px 20px 14px; border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 13px; color: #667788;
+}
+.min-price span {
+  color: #e8eef4; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+}
+
+.price-override { margin-bottom: 10px; }
+.price-override .field { max-width: 240px; }
+
+.footer-info {
+  padding: 16px 24px 32px; border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 11px; color: #445566; line-height: 1.6;
+}
+.footer-info strong { color: #667788; }
+
+@media (max-width: 600px) {
+  .field { min-width: 100% !important; }
+  .field-wide { min-width: 100% !important; }
+  .card-inputs .field, .card-details .detail, .card-summary .summary-block { min-width: 45%; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Precificação</h1>
+  <p>Calcule preço de venda, comissões e margem para todos os seus canais ao mesmo tempo.</p>
+  <div class="tags">
+    <span class="tag tag-green">multi-canal</span>
+    <span class="tag tag-blue">cálculo instantâneo</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Dados do Produto</div>
+  <div class="row">
+    <div class="field field-wide">
+      <label>Nome do produto</label>
+      <div class="input-wrap"><input type="text" id="productName" placeholder="Ex: Kit 2 Short Jeans"></div>
+    </div>
+    <div class="field field-narrow">
+      <label>ID / SKU</label>
+      <div class="input-wrap"><input type="text" id="sku" placeholder="ex: SKU-001"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label class="highlight">Custo do produto</label>
+      <div class="input-wrap highlight-border">
+        <span class="input-prefix">R$</span>
+        <input type="text" id="productCost" placeholder="0" oninput="recalcAll()">
+      </div>
+    </div>
+    <div class="field">
+      <label>Peso (kg)</label>
+      <div class="input-wrap">
+        <span class="input-prefix">kg</span>
+        <input type="text" id="weight" placeholder="0" oninput="recalcAll()">
+      </div>
+    </div>
+    <div class="field">
+      <label>Custo embalagem + etiquetas</label>
+      <div class="input-wrap">
+        <span class="input-prefix">R$</span>
+        <input type="text" id="packagingCost" placeholder="0" oninput="recalcAll()">
+      </div>
+    </div>
+    <div class="field">
+      <label>Imposto</label>
+      <div class="input-wrap">
+        <span class="input-suffix" style="padding: 10px 0 10px 12px;">%</span>
+        <input type="text" id="taxPct" value="0" oninput="recalcAll()">
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="row" style="align-items: flex-end;">
+      <div class="field" style="flex: 2;">
+        <label>Preço de venda — preencha e aplique nos canais</label>
+        <div class="input-wrap">
+          <span class="input-prefix">R$</span>
+          <input type="text" id="competitorPrice" placeholder="0,00" oninput="recalcAll()">
+        </div>
+      </div>
+      <button class="btn-apply" onclick="applyToAll()">aplicar em todos</button>
+    </div>
+  </div>
+
+  <div class="checks">
+    <label><input type="checkbox" id="isCPF" onchange="recalcAll()"> Vendedor CPF (+R$3/item)</label>
+    <label><input type="checkbox" id="isCampaign" onchange="recalcAll()"> Campanha de destaque (+2,5%)</label>
+  </div>
+</div>
+
+<div class="channels-bar" id="channelsBar"></div>
+
+<div class="tier-ref" id="tierRef">
+  <div class="tier-ref-title">Tabela de Comissões Shopee 2026</div>
+  <div class="tiers" id="tiersDisplay"></div>
+</div>
+
+<div class="results-area" id="resultsArea"></div>
+
+<div class="footer-info">
+  <strong>Sobre os cálculos:</strong> As taxas da Shopee são atualizadas automaticamente conforme a tabela oficial de março/2026 (comissão por faixas de preço, sem teto de comissão, programa de frete grátis obrigatório já incluído na comissão). Para os demais canais, ajuste manualmente a comissão e taxa fixa conforme as regras vigentes de cada marketplace.
+</div>
+
+<script>
+// === DATA ===
+const SHOPEE_TIERS = [
+  { min: 0, max: 79.99, commPct: 20, fixed: 4 },
+  { min: 80, max: 99.99, commPct: 14, fixed: 16 },
+  { min: 100, max: 199.99, commPct: 14, fixed: 20 },
+  { min: 200, max: 499.99, commPct: 14, fixed: 26 },
+  { min: 500, max: Infinity, commPct: 14, fixed: 26 },
+];
+
+const CHANNELS = [
+  { id: 'shopee', name: 'Shopee', color: '#EE4D2D', textColor: '#fff', logo: 'S', auto: true, hasFixed: true },
+  { id: 'ml_classico', name: 'Mercado Livre Clássico', color: '#FFE600', textColor: '#333', logo: 'ML', auto: false, defComm: 16, hasFixed: false },
+  { id: 'amazon', name: 'Amazon', color: '#232F3E', textColor: '#fff', logo: 'AZ', auto: false, defComm: 15, hasFixed: false },
+  { id: 'tiktok', name: 'TikTok Shop', color: '#010101', textColor: '#fff', logo: 'TT', auto: false, defComm: 5, hasFixed: false },
+];
+
+let activeChannels = ['shopee'];
+let channelPrices = {};
+
+// === UTILS ===
+function pn(val) {
+  if (typeof val === 'number') return val;
+  if (!val) return 0;
+  return parseFloat(String(val).replace(',', '.')) || 0;
+}
+function fmt(val) {
+  return val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function getShopeeTier(price) {
+  return SHOPEE_TIERS.find(t => price >= t.min && price <= t.max) || SHOPEE_TIERS[0];
+}
+
+// === RENDER CHANNELS BAR ===
+function renderChannelsBar() {
+  const bar = document.getElementById('channelsBar');
+  bar.innerHTML = '<span class="channels-label">canais:</span>';
+  CHANNELS.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'channel-btn' + (activeChannels.includes(ch.id) ? ' active' : '');
+    btn.textContent = ch.name;
+    if (activeChannels.includes(ch.id)) {
+      btn.style.border = `2px solid ${ch.color}`;
+      btn.style.background = ch.color + '22';
+    }
+    btn.onclick = () => {
+      if (activeChannels.includes(ch.id)) {
+        activeChannels = activeChannels.filter(c => c !== ch.id);
+      } else {
+        activeChannels.push(ch.id);
+      }
+      renderChannelsBar();
+      renderResults();
+      updateTierRef();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+// === TIER REFERENCE ===
+function updateTierRef() {
+  const ref = document.getElementById('tierRef');
+  ref.style.display = activeChannels.includes('shopee') ? '' : 'none';
+  const container = document.getElementById('tiersDisplay');
+  const shopeePrice = pn(channelPrices['shopee'] || document.getElementById('competitorPrice').value);
+  container.innerHTML = '';
+  SHOPEE_TIERS.forEach(tier => {
+    const isActive = shopeePrice >= tier.min && shopeePrice <= tier.max && shopeePrice > 0;
+    const div = document.createElement('div');
+    div.className = 'tier' + (isActive ? ' active' : '');
+    div.innerHTML = `<div class="tier-range">${tier.max === Infinity ? 'R$' + tier.min + '+' : 'R$' + tier.min + '–' + tier.max}</div><div>${tier.commPct}% + R$${tier.fixed}</div>`;
+    container.appendChild(div);
+  });
+}
+
+// === APPLY TO ALL ===
+function applyToAll() {
+  const price = document.getElementById('competitorPrice').value;
+  activeChannels.forEach(id => {
+    channelPrices[id] = price;
+  });
+  renderResults();
+  updateTierRef();
+}
+
+// === RENDER RESULTS ===
+function renderResults() {
+  const area = document.getElementById('resultsArea');
+  area.innerHTML = '';
+
+  const productCost = pn(document.getElementById('productCost').value);
+  const packagingCost = pn(document.getElementById('packagingCost').value);
+  const taxPct = pn(document.getElementById('taxPct').value);
+  const isCPF = document.getElementById('isCPF').checked;
+  const isCampaign = document.getElementById('isCampaign').checked;
+
+  activeChannels.forEach(chId => {
+    const ch = CHANNELS.find(c => c.id === chId);
+    if (!ch) return;
+
+    const price = pn(channelPrices[chId] || document.getElementById('competitorPrice').value);
+
+    // Build card
+    const card = document.createElement('div');
+
+    // Price override
+    const priceDiv = document.createElement('div');
+    priceDiv.className = 'price-override';
+    priceDiv.innerHTML = `
+      <div class="field" style="max-width:240px;">
+        <label>Preço ${ch.name}</label>
+        <div class="input-wrap">
+          <span class="input-prefix">R$</span>
+          <input type="text" value="${channelPrices[chId] || document.getElementById('competitorPrice').value || ''}" placeholder="0,00"
+            oninput="channelPrices['${chId}']=this.value; recalcAll();">
+        </div>
+      </div>
+    `;
+    card.appendChild(priceDiv);
+
+    // Channel card
+    const cardEl = document.createElement('div');
+    cardEl.className = 'channel-card';
+
+    // Header
+    const headerColor = ch.color;
+    const headerTextColor = ch.textColor || '#fff';
+    let headerHTML = `<div class="channel-header" style="background:${headerColor};">
+      <span class="channel-logo" style="color:${headerTextColor}">${ch.logo}</span>
+      <span class="channel-name" style="color:${headerTextColor}">${ch.name}</span>`;
+    if (ch.auto) {
+      headerHTML += `<span class="channel-auto-badge" style="color:${headerTextColor}">taxas automáticas 2026</span>`;
+    }
+    headerHTML += '</div>';
+    cardEl.innerHTML = headerHTML;
+
+    // Calculate fees
+    let commPct, fixedFee;
+    if (ch.auto && ch.id === 'shopee') {
+      const tier = getShopeeTier(price);
+      commPct = tier.commPct + (isCampaign ? 2.5 : 0);
+      fixedFee = tier.fixed + (isCPF ? 3 : 0);
+    } else {
+      const commEl = document.querySelector(`#comm_${chId}`);
+      const fixedEl = document.querySelector(`#fixed_${chId}`);
+      commPct = commEl ? pn(commEl.value) : (ch.defComm || 0);
+      fixedFee = fixedEl ? pn(fixedEl.value) : 0;
+    }
+
+    const mktEl = document.querySelector(`#mkt_${chId}`);
+    const mktPct = mktEl ? pn(mktEl.value) : 0;
+
+    // Inputs row
+    const inputsDiv = document.createElement('div');
+    inputsDiv.className = 'card-inputs';
+    if (ch.auto) {
+      inputsDiv.innerHTML = `
+        <div class="field">
+          <label>Preço de venda</label>
+          <div class="input-wrap readonly"><span class="input-prefix">R$</span><input type="text" value="${price > 0 ? fmt(price) : '0,00'}" readonly></div>
+        </div>
+        <div class="field">
+          <label>Taxa fixa</label>
+          <div class="input-wrap readonly"><span class="input-prefix">R$</span><input type="text" value="${fmt(fixedFee)}" readonly></div>
+        </div>
+        <div class="field">
+          <label>Comissão</label>
+          <div class="input-wrap readonly"><span class="input-suffix" style="padding:10px 0 10px 12px">%</span><input type="text" value="${commPct.toFixed(1)}" readonly></div>
+        </div>
+        <div class="field">
+          <label>Marketing</label>
+          <div class="input-wrap"><span class="input-suffix" style="padding:10px 0 10px 12px">%</span><input type="text" id="mkt_${chId}" value="${mktPct}" oninput="recalcAll()"></div>
+        </div>
+      `;
+    } else {
+      inputsDiv.innerHTML = `
+        <div class="field">
+          <label>Preço de venda</label>
+          <div class="input-wrap readonly"><span class="input-prefix">R$</span><input type="text" value="${price > 0 ? fmt(price) : '0,00'}" readonly></div>
+        </div>
+        ${ch.hasFixed !== false ? `<div class="field">
+          <label>Taxa fixa</label>
+          <div class="input-wrap"><span class="input-prefix">R$</span><input type="text" id="fixed_${chId}" value="${fixedFee}" oninput="recalcAll()"></div>
+        </div>` : ''}
+        <div class="field">
+          <label>Comissão</label>
+          <div class="input-wrap"><span class="input-suffix" style="padding:10px 0 10px 12px">%</span><input type="text" id="comm_${chId}" value="${commPct}" oninput="recalcAll()"></div>
+        </div>
+        <div class="field">
+          <label>Marketing</label>
+          <div class="input-wrap"><span class="input-suffix" style="padding:10px 0 10px 12px">%</span><input type="text" id="mkt_${chId}" value="${mktPct}" oninput="recalcAll()"></div>
+        </div>
+      `;
+    }
+    cardEl.appendChild(inputsDiv);
+
+    // Calculated values
+    const taxValue = price * (taxPct / 100);
+    const commValue = price * (commPct / 100);
+    const mktValue = price * (mktPct / 100);
+    const marketplaceCosts = fixedFee + commValue;
+    const totalCosts = productCost + packagingCost + taxValue + marketplaceCosts + mktValue;
+    const margin = price - totalCosts;
+    const marginPct = price > 0 ? (margin / price) * 100 : 0;
+    const marketplacePctVal = price > 0 ? (marketplaceCosts / price) * 100 : 0;
+    const totalCostsPctVal = price > 0 ? (totalCosts / price) * 100 : 0;
+
+    const denom = 1 - commPct / 100 - mktPct / 100 - taxPct / 100;
+    const minPrice = denom > 0 ? (productCost + packagingCost + fixedFee) / denom : 0;
+
+    let marginColorClass = 'color-green';
+    if (marginPct < 0) marginColorClass = 'color-red';
+    else if (marginPct < 10) marginColorClass = 'color-orange';
+    else if (marginPct < 20) marginColorClass = 'color-yellow';
+
+    // Details row
+    const detailsDiv = document.createElement('div');
+    detailsDiv.className = 'card-details';
+    detailsDiv.innerHTML = `
+      <div class="detail">
+        <div class="detail-label">Imposto</div>
+        <div class="detail-value">${price > 0 ? 'R$ ' + fmt(taxValue) : '—'}</div>
+      </div>
+      <div class="detail">
+        <div class="detail-label">Taxa fixa</div>
+        <div class="detail-value">${price > 0 ? '– R$ ' + fmt(fixedFee) : '—'}</div>
+      </div>
+      <div class="detail">
+        <div class="detail-label">Comissão</div>
+        <div class="detail-value">${price > 0 ? '– R$ ' + fmt(commValue) : '—'}</div>
+      </div>
+      <div class="detail">
+        <div class="detail-label">Marketing</div>
+        <div class="detail-value">${mktValue > 0 ? '– R$ ' + fmt(mktValue) : '—'}</div>
+      </div>
+    `;
+    cardEl.appendChild(detailsDiv);
+
+    // Summary row
+    const summaryDiv = document.createElement('div');
+    summaryDiv.className = 'card-summary';
+    summaryDiv.innerHTML = `
+      <div class="summary-block">
+        <div class="summary-label">Custos Marketplace</div>
+        <div class="summary-value color-blue">${price > 0 ? marketplacePctVal.toFixed(1) + '%' : '—'}</div>
+        <div class="summary-sub">${price > 0 ? '– R$ ' + fmt(marketplaceCosts) : ''}</div>
+      </div>
+      <div class="summary-block">
+        <div class="summary-label">Custos Totais da Venda</div>
+        <div class="summary-value color-blue">${price > 0 ? totalCostsPctVal.toFixed(1) + '%' : '—'}</div>
+        <div class="summary-sub">${price > 0 ? '– R$ ' + fmt(totalCosts) : ''}</div>
+      </div>
+      <div class="summary-block">
+        <div class="summary-label">Margem de Contribuição</div>
+        <div class="summary-value ${marginColorClass}">${price > 0 ? marginPct.toFixed(1) + '%' : '—'}</div>
+        <div class="summary-sub">${price > 0 ? 'R$ ' + fmt(margin) : ''}</div>
+      </div>
+    `;
+    cardEl.appendChild(summaryDiv);
+
+    // Min price
+    if (price > 0) {
+      const minDiv = document.createElement('div');
+      minDiv.className = 'min-price';
+      minDiv.innerHTML = `preço mínimo sem prejuízo: <span>R$ ${fmt(minPrice)}</span>`;
+      cardEl.appendChild(minDiv);
+    }
+
+    card.appendChild(cardEl);
+    area.appendChild(card);
+  });
+}
+
+// === RECALC ===
+function recalcAll() {
+  renderResults();
+  updateTierRef();
+}
+
+// === INIT ===
+renderChannelsBar();
+updateTierRef();
+renderResults();
+</script>
+</body>
+</html>
